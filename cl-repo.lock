@@ -1,0 +1,59 @@
+;;; cl-repo.lock -- auto-generated, do not edit
+((:system "alexandria" :version "1.0.1" :index-digest
+  "sha256:bf8a088cb72d10749fba2ad60f9896e47b2e7dd93a2bd590ff02bf214d04ed09"
+  :registry "https://ghcr.io")
+ (:system "anaphora" :version "0.9.8" :index-digest
+  "sha256:c44247b39e8217309185009a73a30a5b2707ef05f268d1be6cd1cf4c292cdf9a"
+  :registry "https://ghcr.io")
+ (:system "babel" :version "0.5.0" :index-digest
+  "sha256:d983791b1f2b1116fc23e003dede3beb0df1546bdf3872d35153be2d1e47e013"
+  :registry "https://ghcr.io")
+ (:system "cl-ansi-text" :version "2.0.1" :index-digest
+  "sha256:a2377baaa1e92abe7df2f5fe14a5fc73ab9d5c0c930ff9914defe5e47004fd19"
+  :registry "https://ghcr.io")
+ (:system "cl-colors" :version "0.2" :index-digest
+  "sha256:ed825b0b3529f972acfdede302a3330db5619be2a2e729229c98aef56faaa1e8"
+  :registry "https://ghcr.io")
+ (:system "cl-colors2" :version "0.7.0" :index-digest
+  "sha256:fe90e65623c67c9392afbb98b672e2e77afc2ab24410a84278039f7bb9c24f87"
+  :registry "https://ghcr.io")
+ (:system "cl-idna" :version "0.1.0" :index-digest
+  "sha256:4a028ba5778531b25f7ac0d4f848d88da440cac02a2c2307ae003c005217e270"
+  :registry "https://ghcr.io")
+ (:system "cl-ppcre" :version "2.1.2" :index-digest
+  "sha256:87838d0bb421286e3e8797b5068f45750d1ff9c529af2758b5349731ea55ccdb"
+  :registry "https://ghcr.io")
+ (:system "cl-unicode" :version "0.1.7" :index-digest
+  "sha256:8416bb8e9a5f541464ed7fe6bd2c88ba022829b4e2dedb9392d6426f8655db47"
+  :registry "https://ghcr.io")
+ (:system "cl-utilities" :version "dce2d2f6387091ea90357a130fa6d13a6776884b"
+  :index-digest
+  "sha256:628ec42733ad8579f4a585fd5293f6a8975a24c17cb9ee118843ebaf385a57af"
+  :registry "https://ghcr.io")
+ (:system "let-plus" :version "0.2" :index-digest
+  "sha256:ca91ef12e17d00c8201d63dee64b75348ea4921d3c23b442e1af420bff947612"
+  :registry "https://ghcr.io")
+ (:system "parse-number" :version "1.8" :index-digest
+  "sha256:928e49098716dd504ce02e587b0310ef19fcf81ee7d0bd4106cbfee5b2eb6f49"
+  :registry "https://ghcr.io")
+ (:system "prove" :version "1.0.0" :index-digest
+  "sha256:ee9bfbf0ef2382890025c54f82d494fc8987f4175582056e9b50eeb0fc629800"
+  :registry "https://ghcr.io")
+ (:system "prove-asdf" :version "1.0.0" :index-digest
+  "sha256:8a3e52dc4ba74b887d965bb347c284630c517f3278d8682c9d14f6b2b488b2ea"
+  :registry "https://ghcr.io" :source-digest
+  "sha256:649a78ce8ca6830f7be0bff20e00f068608e0b6bdb4b1d24f876fa89d8791053")
+ (:system "split-sequence" :version "2.0.1" :index-digest
+  "sha256:85f6207830083e9fb77b543d57f74e6babfdcef52fa6544bf7154d652c5c72c4"
+  :registry "https://ghcr.io")
+ (:system "trivial-features" :version "1.0" :index-digest
+  "sha256:065c5a762d8346b68c55d522577d611f5e084f8d0638e3217be822951a18009b"
+  :registry "https://ghcr.io"))
+;;; the project files this lock was resolved from
+(:inputs
+ (("qlfile"
+   "sha256:805037ec658fb36065fe77071991f21a2c5f5e67451012cb14071d2831a64e90")
+  ("quri-test.asd"
+   "sha256:10f52be3e7fa63af2133a1d655f1865776763a86d98223cd6b5f22f29bd99b4e")
+  ("quri.asd"
+   "sha256:13bd87f511bd41a074b34434f6273437d4d235130047766d52395d3947297e70")))
