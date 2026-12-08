@@ -1,5 +1,5 @@
 (defsystem "quri"
-  :version "0.7.3"
+  :version "0.7.4"
   :author "Eitaro Fukamachi"
   :maintainer "André A. Gomes"
   :license "BSD 3-Clause"

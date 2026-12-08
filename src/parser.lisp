@@ -366,8 +366,105 @@
 
   (:eof (return-from parse-scheme nil)))
 
+;;; RFC 3986 3.2.2: IP-literal = "[" ( IPv6address / IPvFuture ) "]",
+;;; plus an RFC 6874 zone ID ("%25" ZoneID) after an IPv6address.
+
+(defun ip-literal-unreserved-p (char)
+  (or (standard-alphanumeric-p char)
+      (find char "-._~")))
+
+(defun ip-literal-sub-delim-p (char)
+  (find char "!$&'()*+,;="))
+
+(defun ip-literal-hex-p (char)
+  (digit-char-p char 16))
+
+(defun ipv4-literal-p (string)
+  "RFC 3986 IPv4address: four dec-octets, no leading zeros."
+  (let ((octets (split-sequence:split-sequence #\. string)))
+    (and (= (length octets) 4)
+         (every (lambda (octet)
+                  (and (<= 1 (length octet) 3)
+                       (every #'digit-char-p octet)
+                       (or (= (length octet) 1)
+                           (char/= (char octet 0) #\0))
+                       (<= (parse-integer octet) 255)))
+                octets))))
+
+(defun ipv6-literal-p (string)
+  "RFC 3986 IPv6address: h16 groups, at most one \"::\", an optional IPv4
+tail."
+  (let* ((elision (search "::" string))
+         (groups (if elision
+                     (append (and (plusp elision)
+                                  (split-sequence:split-sequence
+                                   #\: string :end elision))
+                             (and (< (+ elision 2) (length string))
+                                  (split-sequence:split-sequence
+                                   #\: string :start (+ elision 2))))
+                     (split-sequence:split-sequence #\: string)))
+         (last-group (car (last groups)))
+         (ipv4-tail (and last-group
+                         (find #\. last-group)
+                         (char/= (char string (1- (length string))) #\:)))
+         (h16s (if ipv4-tail (butlast groups) groups))
+         (width (+ (length h16s) (if ipv4-tail 2 0))))
+    (and (or (null elision)
+             (not (search "::" string :start2 (1+ elision))))
+         (or (not ipv4-tail) (ipv4-literal-p last-group))
+         (every (lambda (group)
+                  (and (<= 1 (length group) 4)
+                       (every #'ip-literal-hex-p group)))
+                h16s)
+         (if elision (<= width 7) (= width 8)))))
+
+(defun zone-id-p (string)
+  "RFC 6874 ZoneID: 1*( unreserved / pct-encoded )."
+  (and (plusp (length string))
+       (loop with i = 0
+             while (< i (length string))
+             always (let ((char (char string i)))
+                      (cond
+                        ((ip-literal-unreserved-p char) (incf i) t)
+                        ((and (char= char #\%)
+                              (< (+ i 2) (length string))
+                              (ip-literal-hex-p (char string (+ i 1)))
+                              (ip-literal-hex-p (char string (+ i 2))))
+                         (incf i 3) t))))))
+
+(defun ip-literal-p (string)
+  "True when STRING, the text between \"[\" and \"]\", is an IPv6address
+(with an optional RFC 6874 zone ID) or an IPvFuture (RFC 3986 3.2.2)."
+  (declare (type string string))
+  (cond
+    ((and (plusp (length string))
+          (char-equal (char string 0) #\v))
+     ;; IPvFuture = "v" 1*HEXDIG "." 1*( unreserved / sub-delims / ":" )
+     (let ((dot (position #\. string)))
+       (and dot
+            (< 1 dot (1- (length string)))
+            (every #'ip-literal-hex-p (subseq string 1 dot))
+            (every (lambda (char)
+                     (or (ip-literal-unreserved-p char)
+                         (ip-literal-sub-delim-p char)
+                         (char= char #\:)))
+                   (subseq string (1+ dot))))))
+    (t
+     (let ((zone (search "%25" string)))
+       (if zone
+           (and (ipv6-literal-p (subseq string 0 zone))
+                (zone-id-p (subseq string (+ zone 3))))
+           (ipv6-literal-p string))))))
+
+(defun ip-literal-text-p (data start end)
+  "IP-LITERAL-P of DATA (a string or an octet vector) between START and END."
+  (ip-literal-p (if (stringp data)
+                    (subseq data start end)
+                    (map 'string #'code-char (subseq data start end)))))
+
 (defun-with-array-parsing parse-authority (char p data start end
                                                 &aux
+                                                (ipliteral-start nil)
                                                 (authority-mark nil)
                                                 (colon-mark nil)
                                                 userinfo-start
@@ -394,7 +491,9 @@
 
   (parsing-authority-start
    (if (char=* char #\[)
-       (goto parsing-ipliteral)
+       (progn
+         (setq ipliteral-start (1+ p))
+         (goto parsing-ipliteral))
        (gonext 0)))
 
   ;; parsing host or userinfo
@@ -425,12 +524,48 @@
      (t (error 'uri-malformed-string
                :data data :position p))))
 
+  ;; RFC 3986 3.2.2: IP-literal = "[" ( IPv6address / IPvFuture ) "]", then
+  ;; only ":" port or the end of the authority.
   (parsing-ipliteral
-   (if (char=* char #\])
-       (goto parsing-authority)
-       (redo)))
+   (cond
+     ((char=* char #\])
+      (unless (ip-literal-text-p data ipliteral-start p)
+        (error 'uri-malformed-string :data data :position ipliteral-start))
+      (setq ipliteral-start nil)
+      (goto parsing-after-ipliteral))
+     ((let ((code (char-code* char)))
+        (and (<= 0 code 127)
+             (= (aref +uri-char+ code) 1)
+             (not (char=* char #\@))))
+      (redo))
+     (t (error 'uri-malformed-string :data data :position p))))
+
+  (parsing-after-ipliteral
+   (cond
+     ((char=* char #\:)
+      (setq colon-mark p)
+      (goto parsing-ipliteral-port))
+     ((or (char=* char #\/)
+          (char=* char #\?)
+          (char=* char #\#))
+      (go :eof))
+     (t (error 'uri-malformed-string :data data :position p))))
+
+  (parsing-ipliteral-port
+   (cond
+     ((let ((code (char-code* char)))
+        (<= #.(char-code #\0) code #.(char-code #\9)))
+      (redo))
+     ((or (char=* char #\/)
+          (char=* char #\?)
+          (char=* char #\#))
+      (go :eof))
+     (t (error 'uri-malformed-string :data data :position p))))
 
   (:eof
+   (when ipliteral-start
+     ;; End of input inside "[...".
+     (error 'uri-malformed-string :data data :position p))
    (unless authority-mark
      (return-from parse-authority
        (values data
