@@ -42,7 +42,13 @@
     ("redis://user@cache.example.com/0" "user" "cache.example.com" nil "/0" nil nil)
     ;; a bare IPv6 literal
     ("redis://[::1]:6379/0" nil "[::1]" 6379 "/0" nil nil)
-    ("redis://[::1]/0" nil "[::1]" nil "/0" nil nil))
+    ("redis://[::1]/0" nil "[::1]" nil "/0" nil nil)
+    ;; RFC 3986 3.2.2 IP-literal forms
+    ("http://[1:2:3:4:5:6:7:8]/" nil "[1:2:3:4:5:6:7:8]" 80 "/" nil nil)
+    ("http://[::ffff:192.0.2.1]:8080/" nil "[::ffff:192.0.2.1]" 8080 "/" nil nil)
+    ("http://[1::]/" nil "[1::]" 80 "/" nil nil)
+    ("http://[fe80::1%25en0]/" nil "[fe80::1%25en0]" 80 "/" nil nil)
+    ("http://[v1.fe80::a+en1]/" nil "[v1.fe80::a+en1]" 80 "/" nil nil))
   "RFC 3986 3.2: authority = [ userinfo \"@\" ] host [ \":\" port ], and host
 may be an IP literal.  Each case is (uri userinfo host port path query
 fragment), the PARSE-URI values after the scheme.  They agree with Python's
@@ -56,7 +62,24 @@ urllib.parse.urlsplit, except that quri keeps an IP literal's brackets
     "redis://a@b@[::1]:6379/"
     "redis://:pw@@[::1]/"
     "redis://us[er@[::1]/"
-    "redis://:p w@[::1]/")
+    "redis://:p w@[::1]/"
+    ;; IP literals (#88): unclosed, trailing text, bad characters, bad forms
+    "http://[::1"
+    "redis://:pw@[::1"
+    "http://[::1]x/"
+    "http://[::1/p]/"
+    "http://[zz]/"
+    "http://[]/"
+    "http://[1:2:3:4:5:6:7]/"
+    "http://[1:2:3:4:5:6:7:8:9]/"
+    "http://[1::2::3]/"
+    "http://[12345::]/"
+    "http://[::256.0.0.1]/"
+    "http://[1.2.3.4::]/"
+    "http://[127.0.0.1]/"
+    "http://[v1]/"
+    "http://[::1]:80x/"
+    "http://[::1]:80@host/")
   "Authorities that stay malformed: a second \"@\", \"[\" anywhere but the
 start of the host, and characters outside userinfo's set (RFC 3986 3.2.1).
 Python's urlsplit rejects the first three too; it does not check userinfo's
