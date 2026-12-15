@@ -13,9 +13,11 @@ Behaviour that deviates from it should be considered a bug; please report.
 
 > **Fork note (`egao1980/quri`):** IDNA uses [`cl-idna`](https://github.com/egao1980/cl-idna) (IDNA2008 / UTS #46) instead of Quicklisp `idna`. `cl-idna` is on [Ultralisp](https://ultralisp.org/) / GitHub — not Quicklisp — so this fork is **not** proposed upstream until `cl-idna` is QL-available.
 >
+> **WHATWG hosts (0.8.0):** non-ASCII hosts go through WHATWG URL "domain to ASCII" (cl-idna 0.2.0, nontransitional, CheckBidi + CheckJoiners on; UseSTD3ASCIIRules, CheckHyphens, VerifyDnsLength off), so `http://ab_ü.com/` gives `xn--ab_-joa.com` as browsers do. A bad host signals `quri:uri-invalid-host` (UTS #46 codes; restarts CONTINUE, USE-VALUE).
+>
 > **Userinfo before an IP literal (0.7.2):** `redis://:pw@[::1]:6379/2` parses, with host `"[::1]"` (RFC 3986 §3.2). Upstream accepts `[` only at the start of the authority.
 >
-> **OCI:** `ghcr.io/egao1980/cl-systems/quri:0.7.2` (depends on `cl-idna`).
+> **OCI:** `ghcr.io/egao1980/cl-systems/quri:0.8.0` (depends on `cl-idna`).
 >
 > ```common-lisp
 > (asdf:load-system "cl-repository-client")
@@ -388,6 +390,14 @@ Evaluation took:
 ```
 
 ## Change log
+
+### 0.8.0
+
+- Non-ASCII hosts: WHATWG URL "domain to ASCII" flags (`ab_ü.com`, leading or trailing hyphens, empty labels accepted; Bidi, joiners, disallowed code points still fail).
+
+- New condition `uri-invalid-host` (`uri-invalid-host-host`, `uri-invalid-host-codes`), restarts CONTINUE and USE-VALUE.
+
+- Needs cl-idna 0.2.0.
 
 ### 0.7.0
 

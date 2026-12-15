@@ -108,6 +108,9 @@
            :uri-error
            :uri-malformed-string
            :uri-invalid-port
+           :uri-invalid-host
+           :uri-invalid-host-host
+           :uri-invalid-host-codes
            :url-decoding-error
            :uri-malformed-urlencoded-string))
 (in-package :quri)

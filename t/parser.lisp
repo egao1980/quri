@@ -25,6 +25,59 @@
   (is (quri:uri-host (quri:uri "http://müller.example.com/"))
       "xn--mller-kva.example.com"))
 
+(defparameter *whatwg-host-test-cases*
+  '(("ab_ü.com" "xn--ab_-joa.com")
+    ("Bücher.de" "xn--bcher-kva.de")
+    ("пример.рф" "xn--e1afmkfd.xn--p1ai")
+    ("-ü.com" "xn----eha.com")
+    ("ü-.com" "xn----dha.com")
+    ("ab--ü.com" "xn--ab---3ra.com")
+    ("ü..com" "xn--tda..com")
+    ("ü.com." "xn--tda.com.")
+    ("ä̀.com" "xn--4ca49h.com")
+    ("نامه‌ای.com" "xn--mgba3gch31f060k.com"))
+  "Non-ASCII hosts and their WHATWG URL \"domain to ASCII\" result
+(beStrict = false: UseSTD3ASCIIRules, CheckHyphens and VerifyDnsLength off),
+as Node.js 26 `new URL(...).hostname` gives them.")
+
+(defparameter *whatwg-invalid-host-test-cases*
+  '(("a‌b.com" :c1)                     ; ZWNJ out of context
+    ("אb.com" :b2)                      ; Bidi: RTL label mixed with L
+    ("ü.com" :v7)                      ; private use: disallowed
+    ("xn--ü.com" :p4)                   ; non-ASCII Punycode label
+    ("ü.xn--a.com" :v7)                 ; bad Punycode
+    ("­" :empty-host)                   ; SOFT HYPHEN maps to nothing
+    ("ｕ％.com" :forbidden-domain-code-point))
+  "Non-ASCII hosts that WHATWG URL parsing rejects (Node.js 26 too), and a
+code the URI-INVALID-HOST condition carries.")
+
+(subtest "WHATWG domain to ASCII for non-ASCII hosts"
+         (loop for (host expected) in *whatwg-host-test-cases*
+               for string = (format nil "http://~A/" host)
+               do (is (nth-value 2 (parse-uri string)) expected string)
+                  (is (nth-value 2 (parse-uri (babel:string-to-octets string :encoding :utf-8)))
+                      expected (format nil "~A (octets)" string)))
+         (loop for (host code) in *whatwg-invalid-host-test-cases*
+               for string = (format nil "http://~A/" host)
+               do (is-error (parse-uri string) 'quri:uri-invalid-host string)
+                  (is-error (parse-uri (babel:string-to-octets string :encoding :utf-8))
+                            'quri:uri-invalid-host (format nil "~A (octets)" string))
+                  (is (handler-case (progn (parse-uri string) nil)
+                        (quri:uri-invalid-host (e)
+                          (and (equal (quri:uri-invalid-host-host e) host)
+                               (member code (quri:uri-invalid-host-codes e))
+                               t)))
+                      t (format nil "~A carries ~S" string code)))
+         (is (handler-bind ((quri:uri-invalid-host #'continue))
+               (nth-value 2 (parse-uri "http://a‌b.com/")))
+             "xn--ab-j1t.com"
+             "CONTINUE keeps the host cl-idna computed")
+         (is (handler-bind ((quri:uri-invalid-host
+                              (lambda (e) (use-value "example.com" e))))
+               (nth-value 2 (parse-uri "http://ｕ％.com/")))
+             "example.com"
+             "USE-VALUE supplies the host"))
+
 (defparameter *userinfo-authority-test-cases*
   '(;; userinfo before an IPv6 literal
     ("redis://:pw@[::1]:6379/2" ":pw" "[::1]" 6379 "/2" nil nil)
