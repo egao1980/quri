@@ -74,6 +74,47 @@
     (simple-byte-vector (parse-uri-byte-vector data :start start :end end))
     (string (parse-uri (coerce data 'simple-string) :start start :end end))))
 
+(defun forbidden-domain-code-point-p (char)
+  "WHATWG URL: a forbidden host code point, a C0 control, % or DELETE."
+  (let ((code (char-code char)))
+    (or (<= code #x20)
+        (= code #x7F)
+        (find char "#%/:<>?@[\\]^|"))))
+
+(defun invalid-host (data host codes result)
+  "Signal URI-INVALID-HOST.  CONTINUE returns RESULT, USE-VALUE a value."
+  (restart-case (error 'uri-invalid-host :data data :host host :codes codes)
+    (continue ()
+      :report "Keep the computed host."
+      result)
+    (use-value (value)
+      :report "Use a host of your choice."
+      value)))
+
+(defun host-to-ascii (host data)
+  "WHATWG URL \"domain to ASCII\" with beStrict = false for a non-ASCII HOST:
+UTS #46 ToASCII, nontransitional, CheckBidi and CheckJoiners on,
+UseSTD3ASCIIRules, CheckHyphens and VerifyDnsLength off.  Failures signal
+URI-INVALID-HOST."
+  (let ((ascii (handler-bind ((cl-idna:idna-error
+                                (lambda (e)
+                                  ;; Our restarts pick the host; cl-idna's USE-VALUE returns it.
+                                  (use-value (invalid-host data host (cl-idna:idna-error-codes e)
+                                                           (cl-idna:idna-error-result e))
+                                             e))))
+                 (cl-idna:to-ascii host
+                                   :transitional-processing-p nil
+                                   :use-std3-ascii-rules-p nil
+                                   :check-hyphens-p nil
+                                   :check-bidi-p t
+                                   :check-joiners-p t
+                                   :verify-dns-length-p nil))))
+    (cond ((string= ascii "")
+           (invalid-host data host '(:empty-host) ascii))
+          ((find-if #'forbidden-domain-code-point-p ascii)
+           (invalid-host data host '(:forbidden-domain-code-point) ascii))
+          (t ascii))))
+
 (defun parse-uri-string (data &key (start 0) end)
   (declare (type simple-string data)
            (optimize (speed 3) (safety 2)))
@@ -131,7 +172,7 @@
                     (unless (= host-start host-end)
                       (setq host (subseq data host-start host-end))
                       (when non-ascii
-                        (setq host (cl-idna:to-ascii host))))
+                        (setq host (host-to-ascii host data))))
                     (cond
                       (port-start
                        (locally (declare (type fixnum port-start port-end))
@@ -225,7 +266,7 @@
                       (unless (= host-start host-end)
                         (setq host (subseq* data host-start host-end))
                         (when non-ascii
-                          (setq host (cl-idna:to-ascii host))))
+                          (setq host (host-to-ascii host data))))
                       (cond
                         (port-start
                          (setq port

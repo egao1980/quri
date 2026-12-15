@@ -1,12 +1,13 @@
 ;;; cl-repo.lock -- auto-generated, do not edit
 ((:system "alexandria" :version "1.0.1" :index-digest
-  "sha256:bf8a088cb72d10749fba2ad60f9896e47b2e7dd93a2bd590ff02bf214d04ed09"
+  "sha256:d494ab8de2265f0ddd53b8a364fdfa9cfabce955e59c050a1f1df87ba907261b"
   :registry "https://ghcr.io")
  (:system "anaphora" :version "0.9.8" :index-digest
-  "sha256:c44247b39e8217309185009a73a30a5b2707ef05f268d1be6cd1cf4c292cdf9a"
-  :registry "https://ghcr.io")
+  "sha256:70ae70155203a22801ca39cd3ec3c6c6fafbd32876fa123a305c6c17d4a5e896"
+  :registry "https://ghcr.io" :source-digest
+  "sha256:598cadd01faa33bdb87a79330c54be68864cfef443278cd1e34bb3697d54e0b3")
  (:system "babel" :version "0.5.0" :index-digest
-  "sha256:d983791b1f2b1116fc23e003dede3beb0df1546bdf3872d35153be2d1e47e013"
+  "sha256:e163898ebbfdf2a26b9ce63823e0c4312e122ff4ed6e202150760e0ce9534150"
   :registry "https://ghcr.io")
  (:system "cl-ansi-text" :version "2.0.1" :index-digest
   "sha256:a2377baaa1e92abe7df2f5fe14a5fc73ab9d5c0c930ff9914defe5e47004fd19"
@@ -17,18 +18,17 @@
  (:system "cl-colors2" :version "0.7.0" :index-digest
   "sha256:fe90e65623c67c9392afbb98b672e2e77afc2ab24410a84278039f7bb9c24f87"
   :registry "https://ghcr.io")
- (:system "cl-idna" :version "0.1.0" :index-digest
-  "sha256:4a028ba5778531b25f7ac0d4f848d88da440cac02a2c2307ae003c005217e270"
+ (:system "cl-idna" :version "0.2.0" :index-digest
+  "sha256:7a0e5824ed93c55667fc1b97ef6a31c6b316220acc7d8bc7781f06d25a606f71"
   :registry "https://ghcr.io")
  (:system "cl-ppcre" :version "2.1.2" :index-digest
-  "sha256:87838d0bb421286e3e8797b5068f45750d1ff9c529af2758b5349731ea55ccdb"
+  "sha256:e42e6351e1bae1fd27c83ec90c69d38b89d1b5e8966bbc2926a7930d8ba4d35c"
   :registry "https://ghcr.io")
- (:system "cl-unicode" :version "0.1.7" :index-digest
-  "sha256:8416bb8e9a5f541464ed7fe6bd2c88ba022829b4e2dedb9392d6426f8655db47"
+ (:system "cl-unicode" :version "0.3.2" :index-digest
+  "sha256:f32b4693f12e0f8ed685f525d1fde936620657f35930d3e40c97d17cc4198b95"
   :registry "https://ghcr.io")
- (:system "cl-utilities" :version "dce2d2f6387091ea90357a130fa6d13a6776884b"
-  :index-digest
-  "sha256:628ec42733ad8579f4a585fd5293f6a8975a24c17cb9ee118843ebaf385a57af"
+ (:system "cl-utilities" :version "1.2.4" :index-digest
+  "sha256:7fcc04252d7131ea4d8bb53ff037cd277cdde83f18cd052b32d8860a9a23b68d"
   :registry "https://ghcr.io")
  (:system "let-plus" :version "0.2" :index-digest
   "sha256:ca91ef12e17d00c8201d63dee64b75348ea4921d3c23b442e1af420bff947612"
@@ -46,8 +46,8 @@
  (:system "split-sequence" :version "2.0.1" :index-digest
   "sha256:85f6207830083e9fb77b543d57f74e6babfdcef52fa6544bf7154d652c5c72c4"
   :registry "https://ghcr.io")
- (:system "trivial-features" :version "1.0" :index-digest
-  "sha256:065c5a762d8346b68c55d522577d611f5e084f8d0638e3217be822951a18009b"
+ (:system "trivial-features" :version "1.0.1" :index-digest
+  "sha256:15c8878cf6a4bc3ec0caee8cd71928e27d2142c53850034c8195a0006e08f920"
   :registry "https://ghcr.io"))
 ;;; the project files this lock was resolved from
 (:inputs
@@ -56,4 +56,4 @@
   ("quri-test.asd"
    "sha256:10f52be3e7fa63af2133a1d655f1865776763a86d98223cd6b5f22f29bd99b4e")
   ("quri.asd"
-   "sha256:13bd87f511bd41a074b34434f6273437d4d235130047766d52395d3947297e70")))
+   "sha256:a17c79bb164515367cbc642c2de5031a12580747df9a767d3ba4d8fe84bd5f78")))

@@ -1,5 +1,5 @@
 (defsystem "quri"
-  :version "0.7.4"
+  :version "0.8.0"
   :author "Eitaro Fukamachi"
   :maintainer "André A. Gomes"
   :license "BSD 3-Clause"
@@ -7,7 +7,7 @@
                "alexandria"
                "split-sequence"
                "cl-utilities"
-               "cl-idna"
+               (:version "cl-idna" "0.2.0")
                #+sbcl "sb-cltl2")
   :components ((:module "src"
                 :components
